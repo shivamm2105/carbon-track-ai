@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Carbon Track AI - A premium, high-fidelity carbon footprint calculator with personalized AI insights.">
+  <title>Carbon Track AI | Smart Carbon Footprint Awareness</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <!-- Accessibility Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <svg aria-hidden="true" class="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/>
+          <path d="M12 6a6 6 0 0 1 6 6c0 3.314-2.686 6-6 6s-6-2.686-6-6a6 6 0 0 1 6-6z"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <h1>CarbonTrack<span>AI</span></h1>
+      </div>
+      <p class="tagline">Measure, analyze, and offset your carbon footprint with intelligent recommendations.</p>
+      
+      <!-- Theme Toggle -->
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark and light mode" title="Toggle theme">
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-layout">
+      
+      <!-- Left Column: Input Form -->
+      <section class="card form-section" aria-labelledby="form-title">
+        <h2 id="form-title" class="sr-only">Footprint Inputs Form</h2>
+        
+        <!-- Tab Navigation for Form Steps -->
+        <nav class="form-tabs" aria-label="Calculator sections">
+          <button class="tab-btn active" data-tab="commute-section" aria-selected="true" role="tab">
+            <svg aria-hidden="true" class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Commute
+          </button>
+          <button class="tab-btn" data-tab="energy-section" aria-selected="false" role="tab">
+            <svg aria-hidden="true" class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+            Energy
+          </button>
+          <button class="tab-btn" data-tab="lifestyle-section" aria-selected="false" role="tab">
+            <svg aria-hidden="true" class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            Lifestyle
+          </button>
+        </nav>
+
+        <form id="footprint-form" novalidate>
+          
+          <!-- Category 1: Commute -->
+          <fieldset id="commute-section" class="tab-pane active" aria-label="Commuting habits">
+            <legend class="fieldset-legend">Transportation Habits</legend>
+            <p class="fieldset-desc">Input your daily travel distance and preferred mode of transit.</p>
+            
+            <div class="input-group">
+              <label for="vehicleType">Primary Mode of Commute</label>
+              <div class="select-wrapper">
+                <select id="vehicleType" name="vehicleType" required>
+                  <option value="petrol_car">Petrol Car (Average)</option>
+                  <option value="diesel_car">Diesel Car</option>
+                  <option value="hybrid_car">Hybrid Vehicle</option>
+                  <option value="electric_car">Electric Vehicle (EV)</option>
+                  <option value="motorcycle">Motorcycle</option>
+                  <option value="public_transit">Public Transit (Bus/Train)</option>
+                  <option value="walk_bicycle">Active Travel (Walk/Bike)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="label-with-value">
+                <label for="dailyDistanceKm">Daily Commute Distance</label>
+                <span class="bubble-val" id="distance-val">30 km</span>
+              </div>
+              <input type="range" id="dailyDistanceKm" name="dailyDistanceKm" min="0" max="250" value="30" aria-valuemin="0" aria-valuemax="250" aria-valuenow="30">
+              <div class="slider-marks">
+                <span>0 km</span>
+                <span>125 km</span>
+                <span>250 km</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Category 2: Energy -->
+          <fieldset id="energy-section" class="tab-pane" aria-label="Household energy usage">
+            <legend class="fieldset-legend">Household Energy</legend>
+            <p class="fieldset-desc">Input your average monthly utility usages to estimate power footprint.</p>
+
+            <div class="input-group">
+              <div class="label-with-value">
+                <label for="monthlyElectricityKwh">Monthly Electricity Usage</label>
+                <span class="bubble-val" id="electricity-val">350 kWh</span>
+              </div>
+              <input type="range" id="monthlyElectricityKwh" name="monthlyElectricityKwh" min="0" max="1500" value="350" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="350">
+              <div class="slider-marks">
+                <span>0 kWh</span>
+                <span>750 kWh</span>
+                <span>1500 kWh</span>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="label-with-value">
+                <label for="monthlyGasKwh">Monthly Gas / Heating Usage</label>
+                <span class="bubble-val" id="gas-val">200 kWh</span>
+              </div>
+              <input type="range" id="monthlyGasKwh" name="monthlyGasKwh" min="0" max="1500" value="200" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="200">
+              <div class="slider-marks">
+                <span>0 kWh</span>
+                <span>750 kWh</span>
+                <span>1500 kWh</span>
+              </div>
+            </div>
+
+            <div class="input-group switch-group">
+              <label for="hasSolar">
+                <span class="switch-title">Active Solar Power Offset</span>
+                <span class="switch-desc">Subtracts 40% from grid electricity footprint.</span>
+              </label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="hasSolar" name="hasSolar">
+                <span class="slider-toggle"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Category 3: Lifestyle/Diet -->
+          <fieldset id="lifestyle-section" class="tab-pane" aria-label="Diet and lifestyle habits">
+            <legend class="fieldset-legend">Diet & Waste</legend>
+            <p class="fieldset-desc">Select your daily nutritional profile and waste-generating actions.</p>
+
+            <div class="input-group">
+              <label for="dietType">Dietary Profile</label>
+              <div class="select-wrapper">
+                <select id="dietType" name="dietType" required>
+                  <option value="heavy_meat">Heavy Meat Eater (&gt; 100g/day)</option>
+                  <option value="medium_meat" selected>Medium Meat Eater (50-100g/day)</option>
+                  <option value="low_meat">Low Meat / Poultry</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="vegan">Vegan (Plant-based)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group switch-group">
+              <label for="highFoodWaste">
+                <span class="switch-title">High Food Waste Habits</span>
+                <span class="switch-desc">Adds 10% penalty to dietary carbon score.</span>
+              </label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="highFoodWaste" name="highFoodWaste">
+                <span class="slider-toggle"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Action buttons -->
+          <div class="form-navigation">
+            <button type="button" id="prev-btn" class="btn btn-outline" style="display: none;">Back</button>
+            <button type="button" id="next-btn" class="btn btn-primary">Next</button>
+            <button type="submit" id="submit-btn" class="btn btn-accent" style="display: none;">Calculate Footprint</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Results Dashboard -->
+      <section class="results-layout" aria-labelledby="results-title">
+        <h2 id="results-title" class="sr-only">Footprint Calculation Results</h2>
+        
+        <!-- Upper Panel: Speedometer Metric -->
+        <div class="card result-card">
+          <div class="speedometer-container">
+            <svg class="speedometer" viewBox="0 0 200 200" width="100%">
+              <!-- Gauge Background Track -->
+              <circle class="gauge-bg" cx="100" cy="100" r="80" stroke-width="12" fill="none"/>
+              <!-- Gauge Value Track -->
+              <circle class="gauge-val" id="gauge-circle" cx="100" cy="100" r="80" stroke-width="12" fill="none" stroke-dasharray="502" stroke-dashoffset="502"/>
+            </svg>
+            
+            <div class="speedometer-labels">
+              <span class="label-desc">Annual Footprint</span>
+              <span class="metric-val" id="total-val">4.5</span>
+              <span class="metric-unit">Metric Tons CO<sub>2</sub>e</span>
+              <span class="carbon-badge green" id="footprint-badge">Optimal Target</span>
+            </div>
+          </div>
+
+          <!-- Quick Comparison Stat -->
+          <div class="comparison-bar">
+            <div class="comp-box">
+              <span class="comp-title">Vs. Paris 1.5°C Goal</span>
+              <span class="comp-val" id="paris-comparison">+125%</span>
+            </div>
+            <div class="comp-divider"></div>
+            <div class="comp-box">
+              <span class="comp-title">Seedling Offset Equivalent</span>
+              <span class="comp-val" id="trees-val">205 Trees</span>
+            </div>
+          </div>
+
+          <!-- Export Button -->
+          <!--<button id="download-report-btn" class="btn btn-outline download-btn" style="width: 100%; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;" aria-label="Download carbon report summary in PDF format">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Summary Report
+          </button>
+        </div>-->
+
+        <!-- Middle Panel: Category Breakdown -->
+        <div class="card breakdown-card">
+          <h3>Footprint Breakdown</h3>
+          <div class="breakdown-bars">
+            <!-- Commute Bar -->
+            <div class="breakdown-item">
+              <div class="bar-header">
+                <span class="bar-title">Transportation</span>
+                <span class="bar-val" id="breakdown-commute-val">1.2 Tons</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill commute-fill" id="breakdown-commute-fill" style="width: 30%;"></div>
+              </div>
+            </div>
+            <!-- Energy Bar -->
+            <div class="breakdown-item">
+              <div class="bar-header">
+                <span class="bar-title">Home Energy</span>
+                <span class="bar-val" id="breakdown-energy-val">2.1 Tons</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill energy-fill" id="breakdown-energy-fill" style="width: 50%;"></div>
+              </div>
+            </div>
+            <!-- Diet Bar -->
+            <div class="breakdown-item">
+              <div class="bar-header">
+                <span class="bar-title">Diet & Lifestyle</span>
+                <span class="bar-val" id="breakdown-diet-val">1.2 Tons</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill diet-fill" id="breakdown-diet-fill" style="width: 20%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Panel: Interactive AI Insights Deck -->
+        <div class="ai-insights-container">
+          <div class="insights-header">
+            <h3>AI Insights Engine</h3>
+            <span class="engine-badge" id="ai-engine-badge">Local Heuristics</span>
+          </div>
+          
+          <div class="insights-scroll" id="insights-deck" role="region" aria-live="polite">
+            <!-- Insights list dynamically populated here -->
+            <div class="insights-empty-state">
+              <p>Submit your carbon footprint form to generate personalized, interactive reduction actions.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Action Counter -->
+          <div class="interactive-savings" id="interactive-savings-bar" style="display: none;">
+            <span>Completed Actions: <strong id="selected-actions-count">0</strong></span>
+            <span>Est. Saved Carbon: <strong id="selected-savings-val">0 kg CO2e</strong></span>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 CarbonTrack AI. Formulated with DEFRA & EPA 2026 Emissions Standards.</p>
+    </footer>
+
+    <!-- Hidden live regions for screen readers -->
+    <div class="sr-only" id="sr-announcer" aria-live="assertive"></div>
+  </div>
+
+  <!-- Lightweight jsPDF library for exporting clean PDF reports client-side -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

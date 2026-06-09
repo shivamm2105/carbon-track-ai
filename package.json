@@ -1,0 +1,36 @@
+{
+  "name": "carbon-track-ai",
+  "version": "1.0.0",
+  "description": "Premium Carbon Footprint Awareness Platform with Hybrid AI Insights Engine",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --passWithNoTests"
+  },
+  "keywords": [
+    "carbon",
+    "calculator",
+    "gemini",
+    "ai",
+    "sustainability"
+  ],
+  "author": "AI Solutions Architect",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^2.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "transform": {},
+    "testEnvironment": "node"
+  }
+}
