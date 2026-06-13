@@ -6,9 +6,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 // Import core logic and helpers
-import { calculateFootprint } from './src/calculator.js';
+import { calculateFootprint } from './src/services/calculatorService.js';
 import { validateFootprintInputs } from './src/utils/validator.js';
-import { generateAIEngineInsights } from './src/aiEngine.js';
+import { generateAIEngineInsights } from './src/services/aiService.js';
 
 // Initialize configuration environment
 dotenv.config();
@@ -22,6 +22,18 @@ const __dirname = path.dirname(__filename);
 
 // --- Middleware ---
 app.use(express.json());
+
+// Handle malformed JSON request bodies gracefully
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({
+      success: false,
+      errors: ['Malformed JSON payload. Please verify your request formatting.']
+    });
+  }
+  next();
+});
+
 app.use(cors());
 
 // Configure Helmet for secure HTTP headers with custom Content Security Policy (CSP)
@@ -30,11 +42,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "https://*"],
-        connectSrc: ["'self'"]
+        connectSrc: ["'self'", "https://cdnjs.cloudflare.com"]
       }
     }
   })

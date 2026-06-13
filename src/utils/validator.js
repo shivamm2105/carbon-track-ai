@@ -1,4 +1,4 @@
-import { COMMUTE_FACTORS, DIET_FACTORS } from '../calculator.js';
+import { COMMUTE_FACTORS, DIET_FACTORS } from '../services/calculatorService.js';
 
 /**
  * Validates the request body for carbon footprint calculations

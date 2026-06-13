@@ -1,12 +1,96 @@
 import { GoogleGenAI } from '@google/genai';
 
 /**
- * Heuristic fallback recommendations based on user carbon footprint profile
+ * Lightweight in-memory Cache implementation with Least Recently Used (LRU) eviction 
+ * and Time-to-Live (TTL) expiration to prevent memory leaks and cache stale data.
+ */
+class SimpleLRUCache {
+  constructor(maxSize = 100, ttlMs = 10 * 60 * 1000) {
+    this.maxSize = maxSize;
+    this.ttlMs = ttlMs;
+    this.cache = new Map();
+  }
+
+  /**
+   * Retrieves an item from the cache. Expired entries are removed automatically.
+   * @param {string} key - Cache lookup key
+   * @returns {*} Cached value or null if expired/non-existent
+   */
+  get(key) {
+    if (!this.cache.has(key)) return null;
+
+    const entry = this.cache.get(key);
+    
+    // Check if the cached entry has expired
+    if (Date.now() - entry.timestamp > this.ttlMs) {
+      this.cache.delete(key);
+      return null;
+    }
+
+    // Refresh entry position in Map to mark it as recently used
+    this.cache.delete(key);
+    this.cache.set(key, entry);
+    
+    return entry.value;
+  }
+
+  /**
+   * Stores an item in the cache. Evicts the oldest entry if size limit is reached.
+   * @param {string} key - Cache storage key
+   * @param {*} value - Value to cache
+   */
+  set(key, value) {
+    if (this.cache.has(key)) {
+      this.cache.delete(key);
+    } else if (this.cache.size >= this.maxSize) {
+      // Map keys iterator returns keys in insertion order. 
+      // The first key is the oldest inserted/accessed entry.
+      const oldestKey = this.cache.keys().next().value;
+      this.cache.delete(oldestKey);
+    }
+
+    this.cache.set(key, {
+      value,
+      timestamp: Date.now()
+    });
+  }
+
+  /**
+   * Clears the cache contents (mainly used for testing/resetting)
+   */
+  clear() {
+    this.cache.clear();
+  }
+}
+
+// Instantiate cache instance for AI insights queries
+const insightsCache = new SimpleLRUCache();
+
+// Module-level cached Gemini API client instance
+let cachedAIClient = null;
+
+/**
+ * Lazily retrieves or instantiates the Google Gen AI client.
+ * @returns {GoogleGenAI|null} The initialized client or null if key is missing
+ */
+function getAIClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  if (!cachedAIClient) {
+    cachedAIClient = new GoogleGenAI({ apiKey });
+  }
+  return cachedAIClient;
+}
+
+/**
+ * Heuristic fallback recommendations based on user carbon footprint profile.
+ * Runs instantly when AI services are offline or disabled.
  * @param {Object} inputs - Original user inputs
  * @param {Object} breakdown - Calculated footprint categories
  * @returns {Array<Object>} List of structured actionable advice
  */
-function getLocalHeuristics(inputs, breakdown) {
+export function getLocalHeuristics(inputs, breakdown) {
   const recommendations = [];
   const { commute, energy, diet } = breakdown;
 
@@ -94,6 +178,23 @@ function getLocalHeuristics(inputs, breakdown) {
 }
 
 /**
+ * Generates a unique serialization key for request inputs to cache results.
+ * @param {Object} inputs - User inputs
+ * @returns {string} Stringified query state key
+ */
+function generateCacheKey(inputs) {
+  return JSON.stringify({
+    dailyDistanceKm: Number(inputs.dailyDistanceKm) || 0,
+    vehicleType: inputs.vehicleType || '',
+    monthlyElectricityKwh: Number(inputs.monthlyElectricityKwh) || 0,
+    monthlyGasKwh: Number(inputs.monthlyGasKwh) || 0,
+    hasSolar: !!inputs.hasSolar,
+    dietType: inputs.dietType || '',
+    highFoodWaste: !!inputs.highFoodWaste
+  });
+}
+
+/**
  * Interfaces with Google Gemini API to retrieve structured, custom-tailored reduction ideas.
  * Falls back to local heuristic recommendations on API absence or failure.
  * @param {Object} inputs - User inputs
@@ -101,15 +202,27 @@ function getLocalHeuristics(inputs, breakdown) {
  * @returns {Promise<Array<Object>>} Actionable recommendations list
  */
 export async function generateAIEngineInsights(inputs, footprintResults) {
-  const hasApiKey = !!process.env.GEMINI_API_KEY && process.env.NODE_ENV !== 'test';
+  const isTest = process.env.NODE_ENV === 'test';
+  const hasApiKey = !!process.env.GEMINI_API_KEY && !isTest;
 
+  // Fallback immediately if no key is configured
   if (!hasApiKey) {
-    // Fall back to clean, dynamic rule-based insights
     return getLocalHeuristics(inputs, footprintResults.breakdown);
   }
 
+  // Generate cache key and verify cache status
+  const cacheKey = generateCacheKey(inputs);
+  const cachedVal = insightsCache.get(cacheKey);
+  if (cachedVal) {
+    return cachedVal;
+  }
+
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = getAIClient();
+    if (!ai) {
+      throw new Error('GoogleGenAI client failed to initialize.');
+    }
+
     const { total, breakdown } = footprintResults;
 
     const systemInstruction = `
@@ -158,12 +271,27 @@ Generate exactly 4 customized recommendations optimized for high environmental i
     if (resultText) {
       const parsed = JSON.parse(resultText.trim());
       if (parsed && Array.isArray(parsed.insights)) {
-        return parsed.insights;
+        // Map and sanitize the AI response to guarantee correct payload shapes
+        const validatedInsights = parsed.insights.map(item => ({
+          category: ['commute', 'energy', 'diet'].includes(item.category) ? item.category : 'diet',
+          title: typeof item.title === 'string' && item.title ? item.title : 'General Reduction Tip',
+          description: typeof item.description === 'string' && item.description ? item.description : 'Implement small carbon reduction habit adjustments.',
+          potentialSavingsKg: typeof item.potentialSavingsKg === 'number' && !isNaN(item.potentialSavingsKg) ? Math.round(item.potentialSavingsKg) : 0
+        })).slice(0, 4);
+
+        if (validatedInsights.length > 0) {
+          // Cache output before returning
+          insightsCache.set(cacheKey, validatedInsights);
+          return validatedInsights;
+        }
       }
     }
-    throw new Error('Invalid JSON format returned by Gemini.');
+    throw new Error('Invalid JSON format returned by Gemini API.');
   } catch (error) {
     console.warn('Gemini API call failed or timed out. Falling back to local rules-based engine.', error.message);
     return getLocalHeuristics(inputs, footprintResults.breakdown);
   }
 }
+
+// Export the cache class and instance so that tests can inspect/mock them
+export { SimpleLRUCache, insightsCache };

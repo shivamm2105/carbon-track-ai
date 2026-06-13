@@ -3,7 +3,7 @@ import {
   calculateEnergy,
   calculateDiet,
   calculateFootprint
-} from '../src/calculator.js';
+} from '../src/services/calculatorService.js';
 
 describe('Carbon Calculator Unit Tests', () => {
   

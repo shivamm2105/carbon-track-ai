@@ -1,6 +1,7 @@
 /**
  * Carbon Footprint Calculation Core Service
  * Normalizes all calculations to annual kilograms of CO2 equivalent (kg CO2e)
+ * Standards derived from EPA & DEFRA greenhouse gas reporting guidelines.
  */
 
 // Daily commute emission factors per kilometer (kg CO2e/km)
@@ -12,7 +13,7 @@ export const COMMUTE_FACTORS = {
   electric_car: 0.045,  // EV charged on national average grid intensity
   motorcycle: 0.100,    // Average motorcycle
   public_transit: 0.060,// Weighted average of bus and rail transit
-  walk_bicycle: 0.000   // Zero carbon transport
+  walk_bicycle: 0.000   // Zero carbon transport (active travel)
 };
 
 // Monthly energy factors (kWh to kg CO2e)
@@ -55,7 +56,7 @@ export function calculateEnergy(monthlyElectricityKwh, monthlyGasKwh, hasSolar) 
   let annualElectricity = monthlyElectricityKwh * 12 * ENERGY_FACTORS.electricity_kwh;
   const annualGas = monthlyGasKwh * 12 * ENERGY_FACTORS.gas_kwh;
 
-  // Offset electricity carbon footprint by 40% if user has solar panels
+  // Offset electricity carbon footprint by 40% if user has solar panels (runs on 60% grid energy)
   if (hasSolar) {
     annualElectricity *= 0.60;
   }
